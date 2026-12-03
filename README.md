@@ -33,7 +33,7 @@ Open [http://localhost:3000](http://localhost:3000). `/` redirects to `/dashboar
 
 ### Environment variables
 
-`.env.example` is committed and loaded automatically as the lowest-priority defaults, so local development works without any setup. To override a value locally, put it in `.env` (gitignored). In production, set real values in the host environment. Priority, highest first: host environment, `.env.local`, `.env`, `.env.example`. (Prisma CLI only reads `.env` and `.env.example`.)
+`.env.example` is committed and loaded automatically as the lowest-priority defaults, so local development works without any setup. It isn't loaded on Vercel (the file isn't bundled into functions), so every value production needs must come from the host environment or a default in `src/env.ts`; the Vercel build fails when one is missing. To override a value locally, put it in `.env` (gitignored). In production, set real values in the host environment. Priority, highest first: host environment, `.env.local`, `.env`, `.env.example`. (Prisma CLI only reads `.env` and `.env.example`.)
 
 All variables are declared and validated in `src/env.ts`. The app refuses to build or start when one is missing or malformed, and prints which one. Import `env` from `@/env` instead of reading `process.env` directly.
 
