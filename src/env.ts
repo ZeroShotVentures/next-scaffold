@@ -2,8 +2,14 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { config } from "dotenv";
 import { z } from "zod";
 
-// Committed defaults. Never overrides variables that are already set (.env, .env.local, host env).
-config({ path: ".env.example", quiet: true });
+// Committed defaults for local development and CI. Never overrides variables
+// that are already set (.env, .env.local, host env). Not loaded on Vercel: the
+// file isn't traced into serverless functions, so a value that only came from
+// it would pass validation at build time and be missing at runtime. Skipping it
+// there makes the build validate exactly what the functions will see.
+if (!process.env.VERCEL) {
+  config({ path: ".env.example", quiet: true });
+}
 
 const authSecret = z.string().min(32);
 
@@ -47,7 +53,7 @@ export const env = createEnv({
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
-    EMAIL_FROM: z.string().min(1),
+    EMAIL_FROM: z.string().min(1).default("my-app <onboarding@resend.dev>"),
     ADMIN_EMAILS: z
       .string()
       .optional()
